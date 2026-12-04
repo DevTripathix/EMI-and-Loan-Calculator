@@ -100,7 +100,8 @@ h1,h2,h3{margin:0}
 .field:last-child{margin-bottom:0}
 .field label{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;
   text-transform:uppercase;color:var(--ink3);margin-bottom:5px}
-.field input[type=number],.field input[type=text],.field input[type=month]{
+.field input[type=number],.field input[type=text],.field input[type=month],
+.field input[type=email],.field input[type=date],.field input[type=password]{
   width:100%;border:1px solid var(--line2);border-radius:7px;background:#FFFFFF;
   padding:8px 11px;font:500 14.5px var(--mono);color:var(--ink);outline:none;min-width:0;
   transition:border-color .15s, box-shadow .15s}
@@ -291,9 +292,129 @@ table.data .sd{display:block;font-size:11px;color:var(--ink3);font-weight:400}
   .card{padding:16px 14px}
   .mast-chip{max-width:100%}
   /* 16px inputs stop iOS from auto-zooming the page on focus */
-  .field input[type=number],.field input[type=text],.field input[type=month]{font-size:16px;padding:11px 12px}
+  .field input[type=number],.field input[type=text],.field input[type=month],
+  .field input[type=email],.field input[type=date]{font-size:16px;padding:11px 12px}
   .amount-box input[type=number]{padding:11px 12px 11px 6px}
 }
+
+/* ================= app mode switch (masthead) ================= */
+.mast-right{display:flex;align-items:center;gap:12px;margin-left:auto;flex-wrap:wrap}
+.app-mode{display:inline-flex;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:3px;flex:0 0 auto}
+.app-mode button{border:0;background:transparent;color:rgba(244,248,252,.74);cursor:pointer;
+  font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:7px 15px;border-radius:999px;
+  transition:background .15s,color .15s}
+.app-mode button:hover{color:var(--cream)}
+.app-mode button.on{background:var(--cream);color:var(--green-deep)}
+
+/* ================= track view ================= */
+#trackView{display:none;max-width:1200px;margin:0 auto;
+  padding:clamp(14px,2.4vw,26px) clamp(12px,2.4vw,26px) 70px}
+body.mode-track #trackView{display:block}
+body.mode-track .kpi-band,body.mode-track .wrap{display:none}
+
+.tr-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tr-loans{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 240px;min-width:0}
+.loan-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:#FFFFFF;
+  border-radius:999px;padding:7px 14px;cursor:pointer;font:500 13px var(--sans);color:var(--ink2);
+  transition:background .15s,border-color .15s,color .15s;max-width:100%}
+.loan-pill:hover{border-color:var(--green);color:var(--ink)}
+.loan-pill.on{background:var(--green-deep);border-color:var(--green-deep);color:var(--cream)}
+.loan-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+.loan-pill .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.tr-sec{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:18px 18px 20px;box-shadow:var(--sh);margin-bottom:16px}
+.tr-sec>.card-title{margin-bottom:12px}
+.tr-two{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.tr-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tr-kpi{border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:var(--cream);min-width:0}
+.tr-kpi .l{font:600 9px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--ink2)}
+.tr-kpi .n{font:600 21px/1.2 var(--serif);color:var(--ink);margin-top:5px;overflow-wrap:anywhere}
+.tr-kpi .s{font:500 11px/1.4 var(--sans);color:var(--ink2);margin-top:3px}
+.tr-kpi.wide{display:flex;align-items:center;gap:13px}
+.tr-kpi.wide .txt{min-width:0}
+
+.ring{width:62px;height:62px;flex:0 0 auto;border-radius:50%;position:relative;
+  background:conic-gradient(var(--green) calc(var(--p,0) * 1%), #DCE6EF 0);display:grid;place-items:center}
+.ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--cream)}
+.ring b{position:relative;font:600 13px var(--mono);color:var(--green-deep);letter-spacing:-.02em}
+
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:3px;margin-top:14px}
+.heat i{aspect-ratio:1;border-radius:2px;background:#E3EAF1;display:block}
+.heat i.paid{background:var(--green)}
+.heat i.pre{box-shadow:inset 0 0 0 2px var(--gold)}
+.heat i.extra{background:var(--gold)}
+.heat i.due{background:#F3D2C0}
+.heat i.cur{box-shadow:0 0 0 2px var(--save)}
+.heat-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:11px;font:500 11px var(--sans);color:var(--ink2)}
+.heat-legend span{display:inline-flex;align-items:center;gap:5px}
+.heat-legend b{width:9px;height:9px;border-radius:2px;display:inline-block;flex:0 0 auto}
+
+.tr-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.tr-tbl{width:100%;border-collapse:collapse;min-width:520px}
+.tr-tbl th{font:600 9px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);
+  text-align:right;padding:8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.tr-tbl th:first-child,.tr-tbl td:first-child{text-align:left}
+.tr-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:right;
+  font-family:var(--mono);font-size:12px;white-space:nowrap}
+.tr-tbl tbody tr:hover td{background:var(--green-soft)}
+.tr-tbl .del{border:0;background:transparent;color:var(--rust);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px}
+.tr-tbl .del:hover{background:var(--rust-soft)}
+.tr-tbl .kd{font:600 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 6px;border-radius:4px;background:var(--green-soft);color:var(--green-deep)}
+.tr-tbl .kd.pre{background:var(--gold-soft);color:#8A6200}
+.tr-tbl .kd.ex{background:var(--rust-soft);color:#8C3D14}
+
+.tr-note{font-size:11.5px;color:var(--ink2);line-height:1.55;margin-top:10px}
+.tr-note b{color:var(--ink)}
+.tr-empty{text-align:center;padding:44px 22px}
+.tr-empty h3{font:600 20px/1.2 var(--serif);margin-bottom:8px}
+.tr-empty p{color:var(--ink2);font-size:13.5px;max-width:46ch;margin:0 auto 18px}
+.tr-empty .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* modal sheet */
+.sheet{position:fixed;inset:0;z-index:200;display:none;align-items:flex-start;justify-content:center;
+  padding:max(14px,5vh) 12px;background:rgba(11,44,77,.42);overflow:auto}
+.sheet.open{display:flex}
+.sheet-card{background:var(--card);border:1px solid var(--line);border-radius:14px;width:100%;max-width:520px;
+  padding:20px;box-shadow:0 26px 64px -20px rgba(11,44,77,.55)}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sheet-h h3{font:600 16px/1.2 var(--serif)}
+.sheet-x{border:0;background:transparent;color:var(--ink2);font-size:22px;line-height:1;cursor:pointer;padding:0 3px}
+.sheet-x:hover{color:var(--ink)}
+.sheet .field{margin-bottom:11px}
+.sheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet-msg{font-size:12px;line-height:1.5;margin-top:9px;color:var(--ink2)}
+.sheet-msg.err{color:#B3261E}
+.sheet-msg.ok{color:var(--save)}
+.sheet hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.sheet .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0}
+.sheet .kv b{font-family:var(--mono);font-weight:600}
+
+.acct-chip{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink2)}
+.acct-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.acct-chip.cloud .dot{background:var(--save)}
+
+@media (max-width:1020px){
+  .tr-two{grid-template-columns:1fr}
+  .tr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:680px){
+  .mast-right{width:100%;justify-content:space-between}
+  .tr-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tr-kpi{padding:11px 12px}
+  .tr-kpi .n{font-size:18px}
+  .tr-sec{padding:15px 13px 17px}
+  .sheet .row2{grid-template-columns:1fr}
+  .loan-pill{padding:9px 14px}
+}
+.field select{width:100%;padding:8px 11px;border:1px solid var(--line2);border-radius:7px;
+  background:#FFFFFF;font:14px var(--sans);color:var(--ink)}
+.field select:focus{outline:2px solid rgba(23,103,158,.35);outline-offset:1px}
+body.mode-track .foot{display:none}
+body.mode-track #mastChip{display:none}
+body.mode-track .tr-kpi.wide{grid-column:1 / -1}
 </style>
 </head>
 <body>
@@ -315,7 +436,13 @@ table.data .sd{display:block;font-size:11px;color:var(--ink3);font-weight:400}
       <h1 class="mast-title">EMI &amp; Prepayment <em>Studio</em></h1>
       <p class="mast-sub">Plan your home loan — EMI, lumpsums, extra payments, step-ups, and how fast you can close it.</p>
     </div>
-    <div class="mast-chip" id="mastChip"><span class="dot"></span><span id="mastChipText">—</span></div>
+    <div class="mast-right">
+      <div class="app-mode" id="appMode" role="tablist" aria-label="Plan or track">
+        <button type="button" data-view="plan" class="on" role="tab" aria-selected="true">Plan</button>
+        <button type="button" data-view="track" role="tab" aria-selected="false">Track</button>
+      </div>
+      <div class="mast-chip" id="mastChip"><span class="dot"></span><span id="mastChipText">—</span></div>
+    </div>
   </div>
 </header>
 
@@ -495,6 +622,77 @@ table.data .sd{display:block;font-size:11px;color:var(--ink3);font-weight:400}
 
   </section>
 </main>
+
+<!-- ================= TRACK VIEW ================= -->
+<div id="trackView">
+  <div class="tr-bar">
+    <div class="tr-loans" id="trLoans"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="acct-chip" id="trAcctChip"><span class="dot"></span><span id="trAcctText">On this device</span></span>
+      <button type="button" class="btn ghost sm" id="trNewLoan">+ New loan</button>
+      <button type="button" class="btn ghost sm" id="trAcctBtn">Account</button>
+    </div>
+  </div>
+
+  <div id="trEmpty" class="tr-sec tr-empty" hidden>
+    <h3>No loans tracked yet</h3>
+    <p>Add a loan you are already repaying, or one you are planning to take. The studio will record what you actually pay and tell you whether you are ahead of schedule.</p>
+    <div class="btns">
+      <button type="button" class="btn" id="trEmptyNew">+ Add your first loan</button>
+    </div>
+  </div>
+
+  <div id="trBody" hidden>
+    <section class="tr-sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px">
+        <h2 class="card-title" style="margin:0"><span class="t" id="trTitle">Loan</span></h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn sm" id="trAddPay">+ Record payment</button>
+          <button type="button" class="btn ghost sm" id="trEditLoan">Edit loan</button>
+        </div>
+      </div>
+      <div class="tr-kpis" id="trKpis"></div>
+    </section>
+
+    <div class="tr-two">
+      <section class="tr-sec">
+        <h2 class="card-title"><span class="t">Repayment progress</span></h2>
+        <div class="heat" id="trHeat"></div>
+        <div class="heat-legend">
+          <span><b style="background:#17679E"></b>EMI paid</span>
+          <span><b style="background:#17679E;box-shadow:inset 0 0 0 2px #D69A00"></b>Prepayment month</span>
+          <span><b style="background:#F3D2C0"></b>Due</span>
+          <span><b style="background:#E3EAF1"></b>Future</span>
+        </div>
+        <p class="tr-note" id="trHeatNote"></p>
+      </section>
+
+      <section class="tr-sec">
+        <h2 class="card-title"><span class="t">Reconciliation</span></h2>
+        <div id="trRecon"></div>
+      </section>
+    </div>
+
+    <section class="tr-sec">
+      <h2 class="card-title"><span class="t">Payments</span></h2>
+      <div class="tr-scroll"><table class="tr-tbl" id="trTbl"></table></div>
+      <p class="tr-note" id="trTblNote"></p>
+    </section>
+
+    <div class="tr-two">
+      <section class="tr-sec">
+        <h2 class="card-title"><span class="t">Rate changes</span></h2>
+        <div id="trRates"></div>
+      </section>
+      <section class="tr-sec">
+        <h2 class="card-title"><span class="t">Payoff projection</span></h2>
+        <div id="trProj"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="trSheet" role="dialog" aria-modal="true"><div class="sheet-card" id="trSheetCard"></div></div>
 
 <footer class="foot">
   <div class="rule">
@@ -1343,6 +1541,716 @@ seedDefaults();
 $('#modeHint').textContent = 'EMI stays fixed — every prepayment shortens the tenure (saves the most interest).';
 renderLumpRows([]);
 recalc();
+
+/* ============================================================
+   TRACK — accounts, loans and the payment ledger
+   ============================================================ */
+(function(){
+'use strict';
+
+const LS_DATA='emiStudio.ledger.v1', LS_CLOUD='emiStudio.cloud.v1',
+      LS_LAST='emiStudio.lastLoan.v1', LS_VIEW='emiStudio.view.v1';
+
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+  : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+const p2 = n => String(n).padStart(2,'0');
+const dISO = d => d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate());
+const mISO = s => String(s || '').slice(0,7);
+const pMonth = s => { const a = String(s||'').split('-').map(Number); return new Date(a[0], (a[1]||1)-1, 1); };
+const fDate = s => { if(!s) return '—'; const d = new Date(String(s).slice(0,10)+'T00:00:00');
+  return isNaN(d) ? '—' : d.getDate() + ' ' + MN[d.getMonth()] + ' ' + d.getFullYear(); };
+
+const st = { loans:[], pays:[], rates:[], cur:null, mode:'local', user:null, sb:null };
+
+/* ---------- storage: local ---------- */
+function readLocal(){
+  try{ const j = JSON.parse(localStorage.getItem(LS_DATA) || '{}');
+    return { loans:j.loans||[], pays:j.pays||[], rates:j.rates||[] };
+  }catch(e){ return { loans:[], pays:[], rates:[] }; }
+}
+function writeLocal(){
+  try{ localStorage.setItem(LS_DATA, JSON.stringify({v:1, loans:st.loans, pays:st.pays, rates:st.rates})); }
+  catch(e){ console.warn('local save failed', e); }
+}
+
+/* ---------- storage: cloud ---------- */
+function cloudCfg(){ try{ return JSON.parse(localStorage.getItem(LS_CLOUD) || 'null'); }catch(e){ return null; } }
+function loadScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res;
+    s.onerror = () => rej(new Error('Could not load the Supabase library. Check your connection.'));
+    document.head.appendChild(s);
+  });
+}
+async function ensureSb(){
+  const c = cloudCfg();
+  if(!c || !c.url || !c.key) throw new Error('No cloud project connected yet.');
+  if(!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js');
+  if(!st.sb) st.sb = window.supabase.createClient(c.url, c.key,
+    { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+  return st.sb;
+}
+
+const loanRow = l => ({
+  id:l.id, user_id:st.user.id, label:l.label, lender:l.lender||null, kind:l.kind||'home',
+  status:l.status||'active', principal:l.principal, rate:l.rate, months:l.months,
+  first_emi:l.firstEmi + '-01', mode:l.mode||'rt',
+  bank_outstanding:(l.bankOutstanding===null||l.bankOutstanding===undefined)?null:l.bankOutstanding,
+  bank_as_of:l.bankAsOf||null
+});
+const loanFromRow = r => ({
+  id:r.id, label:r.label, lender:r.lender||'', kind:r.kind||'home', status:r.status||'active',
+  principal:Number(r.principal), rate:Number(r.rate), months:Number(r.months),
+  firstEmi:mISO(r.first_emi), mode:r.mode||'rt',
+  bankOutstanding:(r.bank_outstanding===null)?null:Number(r.bank_outstanding),
+  bankAsOf:r.bank_as_of?String(r.bank_as_of).slice(0,10):null
+});
+const payRow = p => ({ id:p.id, user_id:st.user.id, loan_id:p.loanId,
+  paid_on:p.paidOn, amount:p.amount, kind:p.kind, note:p.note||null });
+const payFromRow = r => ({ id:r.id, loanId:r.loan_id, paidOn:String(r.paid_on).slice(0,10),
+  amount:Number(r.amount), kind:r.kind, note:r.note||'' });
+const rateRow = e => ({ id:e.id, user_id:st.user.id, loan_id:e.loanId,
+  effective_on:e.effectiveOn, new_rate:e.newRate });
+const rateFromRow = r => ({ id:r.id, loanId:r.loan_id, effectiveOn:String(r.effective_on).slice(0,10), newRate:Number(r.new_rate) });
+
+async function loadAll(){
+  if(st.mode === 'cloud'){
+    const sb = await ensureSb();
+    const [a,b,c] = await Promise.all([
+      sb.from('loans').select('*').order('created_at'),
+      sb.from('payments').select('*').order('paid_on'),
+      sb.from('rate_events').select('*').order('effective_on')
+    ]);
+    const err = a.error || b.error || c.error;
+    if(err) throw err;
+    st.loans = (a.data||[]).map(loanFromRow);
+    st.pays  = (b.data||[]).map(payFromRow);
+    st.rates = (c.data||[]).map(rateFromRow);
+  } else {
+    const d = readLocal();
+    st.loans = d.loans; st.pays = d.pays; st.rates = d.rates;
+  }
+}
+
+async function apiSaveLoan(l){
+  if(st.mode === 'cloud'){
+    const sb = await ensureSb();
+    const r = await sb.from('loans').upsert(loanRow(l));
+    if(r.error) throw r.error;
+  } else {
+    const i = st.loans.findIndex(x => x.id === l.id);
+    if(i >= 0) st.loans[i] = l; else st.loans.push(l);
+    writeLocal();
+  }
+}
+async function apiDelLoan(id){
+  if(st.mode === 'cloud'){
+    const sb = await ensureSb();
+    const r = await sb.from('loans').delete().eq('id', id);
+    if(r.error) throw r.error;
+  } else {
+    st.loans = st.loans.filter(x => x.id !== id);
+    st.pays  = st.pays.filter(x => x.loanId !== id);
+    st.rates = st.rates.filter(x => x.loanId !== id);
+    writeLocal();
+  }
+}
+async function apiSavePay(p){
+  if(st.mode === 'cloud'){
+    const sb = await ensureSb();
+    const r = await sb.from('payments').upsert(payRow(p));
+    if(r.error) throw r.error;
+  } else {
+    const i = st.pays.findIndex(x => x.id === p.id);
+    if(i >= 0) st.pays[i] = p; else st.pays.push(p);
+    writeLocal();
+  }
+}
+async function apiDelPay(id){
+  if(st.mode === 'cloud'){
+    const sb = await ensureSb();
+    const r = await sb.from('payments').delete().eq('id', id);
+    if(r.error) throw r.error;
+  } else { st.pays = st.pays.filter(x => x.id !== id); writeLocal(); }
+}
+async function apiSaveRate(e){
+  if(st.mode === 'cloud'){
+    const sb = await ensureSb();
+    const r = await sb.from('rate_events').upsert(rateRow(e));
+    if(r.error) throw r.error;
+  } else {
+    const i = st.rates.findIndex(x => x.id === e.id);
+    if(i >= 0) st.rates[i] = e; else st.rates.push(e);
+    writeLocal();
+  }
+}
+async function apiDelRate(id){
+  if(st.mode === 'cloud'){
+    const sb = await ensureSb();
+    const r = await sb.from('rate_events').delete().eq('id', id);
+    if(r.error) throw r.error;
+  } else { st.rates = st.rates.filter(x => x.id !== id); writeLocal(); }
+}
+
+/* ---------- math ---------- */
+function loanCfg(loan){
+  return { P:loan.principal, rate:loan.rate, months:loan.months, start:pMonth(loan.firstEmi),
+    mode:loan.mode||'rt', extra:{on:false, amount:0, from:1},
+    annual:{on:false, amount:0, startYear:1}, lumps:[],
+    stepUp:{on:false, pct:0, startYear:2} };
+}
+function ratesFor(loanId){
+  return st.rates.filter(r => r.loanId === loanId)
+    .sort((a,b) => a.effectiveOn < b.effectiveOn ? -1 : a.effectiveOn > b.effectiveOn ? 1 : 0);
+}
+function rateOn(list, dflt, date){
+  let r = dflt;
+  list.forEach(e => { if(e.effectiveOn <= date) r = e.newRate; });
+  return r;
+}
+/* interest at monthly rest: an EMI row accrues one month on the opening balance;
+   a prepayment goes 100% to principal */
+function buildLedger(loan, pays, rates){
+  const rows = pays.slice().sort((a,b) => {
+    if(a.paidOn !== b.paidOn) return a.paidOn < b.paidOn ? -1 : 1;
+    return a.kind === 'prepayment' ? 1 : -1;
+  });
+  let bal = loan.principal, tInt = 0, tPrin = 0, emis = 0, capped = 0;
+  const out = rows.map(p => {
+    const r = rateOn(rates, loan.rate, p.paidOn) / 1200;
+    let interest = 0, principal = 0;
+    if(p.kind === 'prepayment'){
+      principal = Math.min(p.amount, bal);
+      if(p.amount > bal + 1) capped++;
+    } else if(p.kind === 'fee'){
+      interest = 0; principal = 0;
+    } else {
+      interest = Math.round(bal * r);
+      principal = Math.min(p.amount - interest, bal);
+      emis++;
+    }
+    bal = Math.max(0, bal - principal);
+    tInt += interest; tPrin += principal;
+    return { id:p.id, paidOn:p.paidOn, amount:p.amount, kind:p.kind, note:p.note||'',
+      interest, principal, balance:bal, rate:Math.round(r * 1200 * 100) / 100 };
+  });
+  return { rows:out, outstanding:bal, interestPaid:tInt, principalPaid:tPrin,
+           emis, last:out.length ? out[out.length-1].paidOn : null, capped };
+}
+function metrics(loan){
+  const pays = st.pays.filter(p => p.loanId === loan.id);
+  const L = buildLedger(loan, pays, ratesFor(loan.id));
+  const cfg = loanCfg(loan);
+  const base = simulate(noExtras(cfg));
+  const schedEmi = base.startEmi;
+  const m = L.emis;
+  const baseBal = (m > 0 && base.rows[m-1]) ? base.rows[m-1].balance : loan.principal;
+  const ahead = L.outstanding - baseBal;   /* negative = less owed than planned */
+  const r = loan.rate / 1200;
+  let left = 0;
+  if(L.outstanding > 1 && schedEmi > L.outstanding * r)
+    left = Math.ceil(Math.log(schedEmi / (schedEmi - L.outstanding * r)) / Math.log(1 + r));
+  /* the balance is as of the last recorded payment, so project from there */
+  const anchor = L.last ? pMonth(L.last) : pMonth(loan.firstEmi);
+  const closeDate = left ? addMonths(anchor, left) : anchor;
+  const baseClose = addMonths(pMonth(loan.firstEmi), loan.months - 1);
+  const savedMonths = left ? Math.max(0, Math.round((baseClose - closeDate) / 2629800000)) : 0;
+  const tol = Math.max(1000, loan.principal * 0.0005);
+  return Object.assign({}, L, { cfg, base, schedEmi, ahead, aheadTol:tol, monthsLeft:left,
+    closeDate, baseClose, savedMonths, anchor, remaining:Math.max(0, loan.months - m) });
+}
+
+/* ---------- view state ---------- */
+function setView(v){
+  document.body.classList.toggle('mode-track', v === 'track');
+  $$('#appMode button').forEach(b => {
+    const on = b.dataset.view === v;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  try{ localStorage.setItem(LS_VIEW, v); }catch(e){}
+  if(v === 'track') render();
+  else if(window.scheduleRecalc) scheduleRecalc();
+}
+
+/* ---------- render ---------- */
+function kpi(label, num, sub, cls){
+  return '<div class="tr-kpi' + (cls ? ' ' + cls : '') + '"><div class="l">' + label +
+    '</div><div class="n">' + num + '</div><div class="s">' + sub + '</div></div>';
+}
+function acctChip(){
+  const chip = $('#trAcctChip');
+  if(!chip) return;
+  const cloud = st.mode === 'cloud' && st.user;
+  chip.classList.toggle('cloud', !!cloud);
+  $('#trAcctText').textContent = cloud ? (st.user.email || 'Signed in') : 'On this device';
+}
+function render(){
+  if(!document.body.classList.contains('mode-track')) return;
+  acctChip();
+  if(!st.loans.length){
+    $('#trEmpty').hidden = false;
+    $('#trBody').hidden = true;
+    $('#trLoans').innerHTML = '';
+    return;
+  }
+  $('#trEmpty').hidden = true;
+  $('#trBody').hidden = false;
+
+  if(!st.cur || !st.loans.some(l => l.id === st.cur)) st.cur = st.loans[0].id;
+  const loan = st.loans.find(l => l.id === st.cur);
+
+  $('#trLoans').innerHTML = st.loans.map(l =>
+    '<button type="button" class="loan-pill' + (l.id === loan.id ? ' on' : '') + '" data-id="' + l.id + '">' +
+      '<span class="dot" style="background:' + (l.status === 'active' ? '#4FD1A5' : l.status === 'closed' ? '#8FA6B8' : '#E9C76C') + '"></span>' +
+      '<span class="nm">' + esc(l.label) + '</span></button>').join('');
+  $$('#trLoans .loan-pill').forEach(b => b.onclick = () => {
+    st.cur = b.dataset.id;
+    try{ localStorage.setItem(LS_LAST, st.cur); }catch(e){}
+    render();
+  });
+
+  const m = metrics(loan);
+  $('#trTitle').textContent = loan.label + (loan.lender ? ' · ' + loan.lender : '');
+  $('#trProj').innerHTML = '';
+  $('#trAcctText') && acctChip();
+
+  /* KPI band */
+  const pct = loan.principal ? clamp(m.principalPaid / loan.principal * 100, 0, 100) : 0;
+  const aheadTxt = !m.emis ? '—'
+    : m.ahead < -m.aheadTol ? (short(Math.abs(m.ahead)) + ' ahead')
+    : m.ahead > m.aheadTol ? (short(m.ahead) + ' behind')
+    : 'on schedule';
+  const aheadSub = !m.emis ? 'no payments recorded yet'
+    : m.ahead < -m.aheadTol ? 'less principal owed than the original plan'
+    : m.ahead > m.aheadTol ? 'more principal owed than the original plan'
+    : 'matching the original plan';
+  $('#trKpis').innerHTML =
+    kpi('Outstanding principal', money(m.outstanding),
+        loan.status === 'proposed' ? 'not drawn yet' : (m.emis + ' of ' + loan.months + ' EMIs paid')) +
+    '<div class="tr-kpi wide"><div class="ring" style="--p:' + pct.toFixed(1) + '"><b>' + Math.round(pct) + '%</b></div>' +
+      '<div class="txt"><div class="l">Principal repaid</div><div class="n">' + money(m.principalPaid) +
+      '</div><div class="s">of ' + short(loan.principal) + ' borrowed</div></div></div>' +
+    kpi('Interest paid so far', money(m.interestPaid),
+        m.emis ? 'across ' + m.emis + ' EMIs' : '—') +
+    kpi('Versus schedule', aheadTxt, aheadSub);
+
+  /* heatmap */
+  const startM = pMonth(loan.firstEmi);
+  const total = Math.min(600, Math.max(loan.months, m.emis + 1));
+  const preMonths = {};
+  st.pays.filter(p => p.loanId === loan.id && p.kind === 'prepayment').forEach(p => {
+    const d = new Date(p.paidOn + 'T00:00:00');
+    const k = (d.getFullYear() - startM.getFullYear()) * 12 + (d.getMonth() - startM.getMonth()) + 1;
+    if(k >= 1) preMonths[k] = true;
+  });
+  let cells = '';
+  for(let i = 1; i <= total; i++){
+    let c = '';
+    if(i <= m.emis) c = 'paid';
+    else if(i === m.emis + 1) c = 'due';
+    if(preMonths[i]) c += (c === 'paid' ? ' pre' : ' extra');
+    if(i === m.emis + 1) c += ' cur';
+    cells += '<i class="' + c + '" title="EMI #' + i + ' · ' + mLabel(emiDate(startM, i)) + '"></i>';
+  }
+  $('#trHeat').innerHTML = cells;
+  const endLabel = mLabel(emiDate(startM, loan.months));
+  $('#trHeatNote').innerHTML = 'One square per EMI month, ' + mLabel(startM) + ' → ' + endLabel + '. ' +
+    '<b>' + m.emis + '</b> paid · <b>' + Object.keys(preMonths).length + '</b> prepayment ' +
+    (Object.keys(preMonths).length === 1 ? 'month' : 'months') + ' · <b>' + Math.max(0, loan.months - m.emis) +
+    '</b> still scheduled.';
+
+  /* reconciliation */
+  const rc = $('#trRecon');
+  if(loan.bankOutstanding === null || loan.bankOutstanding === undefined){
+    rc.innerHTML = '<p class="tr-note" style="margin-top:0">Add the outstanding figure from your bank\'s app on the same date, and the studio will check its own arithmetic against it.</p>' +
+      '<button type="button" class="btn ghost sm" id="trAddBank">+ Add bank figure</button>';
+    const b = $('#trAddBank'); if(b) b.onclick = () => bankSheet(loan);
+  } else {
+    const diff = m.outstanding - loan.bankOutstanding;
+    const pctD = loan.bankOutstanding ? Math.abs(diff) / loan.bankOutstanding * 100 : 0;
+    const ok = pctD < 0.5;
+    rc.innerHTML =
+      '<div class="kv"><span>Calculated from your payments</span><b>' + money(m.outstanding) + '</b></div>' +
+      '<div class="kv"><span>Your bank\'s figure' + (loan.bankAsOf ? ' (' + fDate(loan.bankAsOf) + ')' : '') + '</span><b>' + money(loan.bankOutstanding) + '</b></div>' +
+      '<div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:9px"><span>Difference</span><b class="' + (ok ? 'pos' : 'neg') + '">' +
+        (diff === 0 ? 'exact match' : (diff > 0 ? '+' : '−') + money(Math.abs(diff)) + ' · ' + pctD.toFixed(2) + '%') + '</b></div>' +
+      '<p class="tr-note">' + (ok
+        ? 'The ledger agrees with your bank. Nothing to fix.'
+        : 'These disagree by more than 0.5%. Usually that means a payment is missing, an EMI date is off, or the bank has charged something the model does not know about — fees, insurance, or a rate change that was not recorded.') + '</p>' +
+      '<button type="button" class="btn ghost sm" id="trAddBank">Update bank figure</button>';
+    const b = $('#trAddBank'); if(b) b.onclick = () => bankSheet(loan);
+  }
+
+  /* payments table */
+  const rows = m.rows.slice().reverse();
+  $('#trTbl').innerHTML =
+    '<thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Interest</th><th>Principal</th><th>Balance</th><th></th></tr></thead><tbody>' +
+    (rows.length ? rows.slice(0, 300).map(p =>
+      '<tr><td>' + fDate(p.paidOn) + '</td>' +
+      '<td><span class="kd ' + (p.kind === 'prepayment' ? 'pre' : p.kind === 'extra' ? 'ex' : '') + '">' +
+        (p.kind === 'prepayment' ? 'Prepay' : p.kind === 'extra' ? 'Extra' : p.kind === 'fee' ? 'Fee' : 'EMI') + '</span></td>' +
+      '<td>' + fmtINR.format(p.amount) + '</td>' +
+      '<td>' + (p.interest ? fmtINR.format(p.interest) : '—') + '</td>' +
+      '<td>' + fmtINR.format(p.principal) + '</td>' +
+      '<td>' + fmtINR.format(Math.round(p.balance)) + '</td>' +
+      '<td><button type="button" class="del" data-del="' + p.id + '" title="Delete">✕</button></td></tr>').join('')
+      : '<tr><td colspan="7" style="text-align:center;color:var(--ink2);padding:22px">No payments recorded yet.</td></tr>') +
+    '</tbody>';
+  $$('#trTbl .del').forEach(b => b.onclick = async () => {
+    if(!confirm('Delete this payment?')) return;
+    await apiDelPay(b.dataset.del);
+    await refresh();
+  });
+  $('#trTblNote').innerHTML = rows.length
+    ? '<b>' + rows.length + '</b> payments recorded' + (rows.length > 300 ? ' (showing the latest 300)' : '') +
+      '. Interest is computed at monthly rest on the opening balance of each EMI; prepayments go entirely to principal.' +
+      (m.capped ? ' One prepayment exceeded the balance and was capped.' : '')
+    : 'Record your EMIs and prepayments here and the studio will keep the balance, interest and tenure up to date.';
+
+  /* rate changes */
+  const rl = ratesFor(loan.id);
+  $('#trRates').innerHTML =
+    '<div class="kv"><span>Contract rate</span><b>' + loan.rate.toFixed(2) + '% p.a.</b></div>' +
+    (rl.length ? rl.map(e => '<div class="kv"><span>From ' + fDate(e.effectiveOn) + '</span><b>' +
+        e.newRate.toFixed(2) + '%</b></div>').join('') : '') +
+    '<p class="tr-note">Floating-rate loans reset every few years. Record each reset so past interest stays correct and the projection uses today\'s rate.</p>' +
+    '<button type="button" class="btn ghost sm" id="trAddRate">+ Add rate change</button>';
+  const rb = $('#trAddRate'); if(rb) rb.onclick = () => rateSheet(loan, rl);
+
+  /* projection */
+  const remainingInt = Math.max(0, m.monthsLeft * m.schedEmi - m.outstanding);
+  $('#trProj').innerHTML =
+    '<div class="kv"><span>Scheduled EMI</span><b>' + money(m.schedEmi) + '</b></div>' +
+    '<div class="kv"><span>Projected payoff</span><b>' + (m.outstanding <= 1 ? 'closed' : mLabel(m.closeDate)) + '</b></div>' +
+    '<div class="kv"><span>Months left</span><b>' + (m.outstanding <= 1 ? 0 : m.monthsLeft) + '</b></div>' +
+    '<div class="kv"><span>Original payoff</span><b>' + mLabel(m.baseClose) + '</b></div>' +
+    '<div class="kv"><span>Interest still to pay</span><b>' + money(remainingInt) + '</b></div>' +
+    (m.savedMonths ? '<div class="kv"><span>Closed early by</span><b class="pos">' + fmtDur(m.savedMonths) + '</b></div>' : '') +
+    '<p class="tr-note">Projected from the last recorded payment (' + fDate(m.last || loan.firstEmi + '-01') +
+      '), assuming the scheduled EMI continues unchanged with no further prepayments.</p>';
+}
+
+async function refresh(){ await loadAll(); render(); }
+
+/* ---------- sheets ---------- */
+function openSheet(title, html, mount){
+  const card = $('#trSheetCard');
+  card.innerHTML = '<div class="sheet-h"><h3>' + esc(title) + '</h3>' +
+    '<button type="button" class="sheet-x" aria-label="Close">×</button></div>' + html;
+  $('#trSheet').classList.add('open');
+  card.querySelector('.sheet-x').onclick = closeSheet;
+  if(mount) mount(card);
+  const f = card.querySelector('input,select');
+  if(f && window.innerWidth > 700) setTimeout(() => f.focus(), 40);
+}
+function closeSheet(){ $('#trSheet').classList.remove('open'); }
+
+function loanSheet(loan){
+  const isNew = !loan;
+  const l = loan || { label:'', lender:'', kind:'home', status:'active', principal:7500000,
+    rate:7.8, months:348, firstEmi:(() => { const d=new Date(); return d.getFullYear()+'-'+p2(d.getMonth()+1); })(),
+    mode:'rt', bankOutstanding:null, bankAsOf:null };
+  openSheet(isNew ? 'Add a loan' : 'Edit loan',
+    '<div class="field"><label for="lfLabel">Name this loan</label>' +
+      '<input type="text" id="lfLabel" value="' + esc(l.label || 'Home loan') + '" placeholder="Home loan"></div>' +
+    '<div class="row2"><div class="field"><label for="lfLender">Lender</label>' +
+      '<input type="text" id="lfLender" value="' + esc(l.lender||'') + '" placeholder="HDFC"></div>' +
+    '<div class="field"><label for="lfStatus">Status</label><select id="lfStatus">' +
+      '<option value="active"' + (l.status==='active'?' selected':'') + '>Already repaying</option>' +
+      '<option value="proposed"' + (l.status==='proposed'?' selected':'') + '>Planning to take</option>' +
+      '<option value="closed"' + (l.status==='closed'?' selected':'') + '>Closed</option></select></div></div>' +
+    '<div class="field"><label for="lfP">Loan amount (₹)</label>' +
+      '<div class="amount-box"><span class="pfx">₹</span><input type="number" id="lfP" inputmode="numeric" step="50000" value="' + Math.round(l.principal) + '"></div></div>' +
+    '<div class="row2"><div class="field"><label for="lfRate">Interest rate (% p.a.)</label>' +
+      '<input type="number" id="lfRate" step="0.05" value="' + l.rate + '"></div>' +
+    '<div class="field"><label for="lfYears">Tenure (years)</label>' +
+      '<input type="number" id="lfYears" step="1" value="' + r2(l.months/12) + '"></div></div>' +
+    '<div class="field"><label for="lfFirst">First EMI month</label>' +
+      '<input type="month" id="lfFirst" value="' + l.firstEmi + '"></div>' +
+    (isNew ? '<div class="field" id="lfPaidWrap"><label for="lfPaid">EMIs already paid</label>' +
+      '<input type="number" id="lfPaid" min="0" step="1" value="0">' +
+      '<div class="hint" style="margin-top:4px">We will add these as recorded payments so the balance is right from day one.</div></div>' : '') +
+    '<div class="sheet-msg" id="lfMsg"></div>' +
+    '<button type="button" class="btn block" id="lfSave">' + (isNew ? 'Save loan' : 'Save changes') + '</button>' +
+    (isNew ? '' : '<button type="button" class="btn ghost block" id="lfDel" style="color:#B3261E;border-color:#E4C3C0">Delete this loan</button>'),
+    card => {
+      const msg = card.querySelector('#lfMsg');
+      card.querySelector('#lfSave').onclick = async () => {
+        const label = card.querySelector('#lfLabel').value.trim() || 'Loan';
+        const P = parseFloat(card.querySelector('#lfP').value);
+        const rate = parseFloat(card.querySelector('#lfRate').value);
+        const yrs = parseFloat(card.querySelector('#lfYears').value);
+        const first = card.querySelector('#lfFirst').value;
+        if(!isFinite(P) || P < 10000){ msg.className='sheet-msg err'; msg.textContent='Enter a loan amount of at least ₹10,000.'; return; }
+        if(!isFinite(rate) || rate < 0 || rate > 40){ msg.className='sheet-msg err'; msg.textContent='Enter an interest rate between 0 and 40%.'; return; }
+        if(!isFinite(yrs) || yrs < 1 || yrs > 40){ msg.className='sheet-msg err'; msg.textContent='Enter a tenure between 1 and 40 years.'; return; }
+        if(!first){ msg.className='sheet-msg err'; msg.textContent='Pick the month of your first EMI.'; return; }
+        const rec = { id: l.id || uid(), label, lender: card.querySelector('#lfLender').value.trim(),
+          kind:'home', status: card.querySelector('#lfStatus').value, principal: P, rate,
+          months: Math.round(yrs*12), firstEmi: first.slice(0,7), mode: l.mode||'rt',
+          bankOutstanding: l.bankOutstanding, bankAsOf: l.bankAsOf };
+        try{
+          await apiSaveLoan(rec);
+          const paid = isNew ? clamp(Math.round(parseFloat(card.querySelector('#lfPaid').value)||0), 0, rec.months) : 0;
+          if(paid > 0){
+            const schedEmi = amortize(P, rate/1200, rec.months);
+            const start = pMonth(rec.firstEmi);
+            for(let i = 1; i <= paid; i++){
+              await apiSavePay({ id: uid(), loanId: rec.id, paidOn: dISO(emiDate(start, i)),
+                amount: Math.round(schedEmi), kind: 'emi', note: 'Backfilled' });
+            }
+          }
+          st.cur = rec.id;
+          try{ localStorage.setItem(LS_LAST, rec.id); }catch(e){}
+          closeSheet();
+          await refresh();
+        }catch(err){ msg.className='sheet-msg err'; msg.textContent = 'Could not save: ' + (err.message || err); }
+      };
+      const del = card.querySelector('#lfDel');
+      if(del) del.onclick = async () => {
+        if(!confirm('Delete this loan and all its payments?')) return;
+        await apiDelLoan(l.id); closeSheet(); st.cur = null; await refresh();
+      };
+    });
+}
+
+function paySheet(loan){
+  const schedEmi = Math.round(amortize(loan.principal, loan.rate/1200, loan.months));
+  openSheet('Record a payment',
+    '<div class="field"><label for="pfKind">Type</label><select id="pfKind">' +
+      '<option value="emi">EMI</option>' +
+      '<option value="extra">Extra this month (with the EMI)</option>' +
+      '<option value="prepayment">One-time prepayment</option>' +
+      '<option value="fee">Fee / charge</option></select></div>' +
+    '<div class="row2"><div class="field"><label for="pfDate">Date paid</label>' +
+      '<input type="date" id="pfDate" value="' + dISO(new Date()) + '"></div>' +
+    '<div class="field"><label for="pfAmt">Amount (₹)</label>' +
+      '<input type="number" id="pfAmt" inputmode="numeric" step="100" value="' + schedEmi + '"></div></div>' +
+    '<div class="field"><label for="pfNote">Note (optional)</label>' +
+      '<input type="text" id="pfNote" placeholder="e.g. bonus prepayment"></div>' +
+    '<div class="sheet-msg" id="pfMsg"></div>' +
+    '<button type="button" class="btn block" id="pfSave">Save payment</button>',
+    card => {
+      const msg = card.querySelector('#pfMsg');
+      card.querySelector('#pfSave').onclick = async () => {
+        const kind = card.querySelector('#pfKind').value;
+        const amount = parseFloat(card.querySelector('#pfAmt').value);
+        const paidOn = card.querySelector('#pfDate').value;
+        if(!isFinite(amount) || amount <= 0){ msg.className='sheet-msg err'; msg.textContent='Enter an amount greater than zero.'; return; }
+        if(!paidOn){ msg.className='sheet-msg err'; msg.textContent='Pick the date you paid.'; return; }
+        try{
+          await apiSavePay({ id: uid(), loanId: loan.id, paidOn, amount, kind,
+            note: card.querySelector('#pfNote').value.trim() });
+          closeSheet(); await refresh();
+        }catch(err){ msg.className='sheet-msg err'; msg.textContent='Could not save: ' + (err.message||err); }
+      };
+    });
+}
+
+function bankSheet(loan){
+  openSheet('Bank outstanding',
+    '<p class="tr-note" style="margin-top:0">Open your lender\'s app and copy the principal outstanding figure, with the date it applies to.</p>' +
+    '<div class="row2"><div class="field"><label for="bfAmt">Outstanding (₹)</label>' +
+      '<input type="number" id="bfAmt" inputmode="numeric" step="1000" value="' + (loan.bankOutstanding || Math.round(loan.principal)) + '"></div>' +
+    '<div class="field"><label for="bfDate">As of</label>' +
+      '<input type="date" id="bfDate" value="' + (loan.bankAsOf || dISO(new Date())) + '"></div></div>' +
+    '<div class="sheet-msg" id="bfMsg"></div>' +
+    '<button type="button" class="btn block" id="bfSave">Save figure</button>',
+    card => {
+      card.querySelector('#bfSave').onclick = async () => {
+        const amt = parseFloat(card.querySelector('#bfAmt').value);
+        if(!isFinite(amt) || amt < 0){ card.querySelector('#bfMsg').textContent='Enter a valid amount.'; return; }
+        const rec = Object.assign({}, loan, { bankOutstanding: amt, bankAsOf: card.querySelector('#bfDate').value });
+        await apiSaveLoan(rec); closeSheet(); await refresh();
+      };
+    });
+}
+
+function rateSheet(loan, list){
+  openSheet('Rate change',
+    '<div class="row2"><div class="field"><label for="rfDate">Effective from</label>' +
+      '<input type="date" id="rfDate" value="' + dISO(new Date()) + '"></div>' +
+    '<div class="field"><label for="rfRate">New rate (% p.a.)</label>' +
+      '<input type="number" id="rfRate" step="0.05" value="' + loan.rate + '"></div></div>' +
+    (list.length ? '<hr><div style="font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px">Recorded</div>' +
+      list.map(e => '<div class="kv"><span>' + fDate(e.effectiveOn) + ' · ' + e.newRate.toFixed(2) + '%</span>' +
+        '<button type="button" class="del rdel" data-id="' + e.id + '" style="border:0;background:transparent;color:var(--rust);cursor:pointer">✕</button></div>').join('') : '') +
+    '<button type="button" class="btn block" id="rfSave">Save rate change</button>',
+    card => {
+      card.querySelector('#rfSave').onclick = async () => {
+        const rate = parseFloat(card.querySelector('#rfRate').value);
+        const date = card.querySelector('#rfDate').value;
+        if(!isFinite(rate) || rate < 0 || rate > 40 || !date) return;
+        await apiSaveRate({ id: uid(), loanId: loan.id, effectiveOn: date, newRate: rate });
+        closeSheet(); await refresh();
+      };
+      card.querySelectorAll('.rdel').forEach(b => b.onclick = async () => {
+        await apiDelRate(b.dataset.id); closeSheet(); await refresh();
+      });
+    });
+}
+
+function accountSheet(){
+  const cfg = cloudCfg() || {};
+  const signedIn = st.mode === 'cloud' && st.user;
+  const hasLocal = st.loans.length > 0 && st.mode !== 'cloud';
+  openSheet('Account & cloud sync',
+    '<div class="kv"><span>Status</span><b>' + (signedIn ? esc(st.user.email || 'Signed in') : 'On this device only') + '</b></div>' +
+    '<p class="tr-note">Signed out, everything stays in this browser. Sign in and your loans sync across devices, protected by row-level security so only you can read them.</p>' +
+    '<hr>' +
+    '<div class="field"><label for="acUrl">Supabase project URL</label>' +
+      '<input type="text" id="acUrl" placeholder="https://xxxx.supabase.co" value="' + esc(cfg.url||'') + '"></div>' +
+    '<div class="field"><label for="acKey">Anon public key</label>' +
+      '<input type="text" id="acKey" placeholder="eyJhbGciOi..." value="' + esc(cfg.key||'') + '"></div>' +
+    '<button type="button" class="btn ghost block" id="acConnect">Save connection</button>' +
+    '<hr>' +
+    (signedIn
+      ? '<button type="button" class="btn block" id="acOut">Sign out</button>'
+      : '<div class="field"><label for="acEmail">Email for sign-in</label>' +
+        '<input type="email" id="acEmail" placeholder="you@example.com"></div>' +
+        '<button type="button" class="btn block" id="acSend">Email me a sign-in link</button>' +
+        '<div class="field" style="margin-top:10px"><label for="acCode">Or paste the 6-digit code</label>' +
+        '<input type="text" id="acCode" inputmode="numeric" placeholder="123456"></div>' +
+        '<button type="button" class="btn ghost block" id="acVerify">Verify code</button>') +
+    (hasLocal && signedIn ? '<hr><button type="button" class="btn ghost block" id="acMigrate">Copy this device\'s loans into my account</button>' : '') +
+    '<hr><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="btn ghost sm" id="acExport">Export JSON</button>' +
+      '<button type="button" class="btn ghost sm" id="acImport">Import JSON</button>' +
+      '<input type="file" id="acFile" accept=".json" hidden></div>' +
+    '<div class="sheet-msg" id="acMsg"></div>',
+    card => {
+      const msg = card.querySelector('#acMsg');
+      const say = (t, cls) => { msg.className = 'sheet-msg ' + (cls||''); msg.textContent = t; };
+      card.querySelector('#acConnect').onclick = async () => {
+        const url = card.querySelector('#acUrl').value.trim().replace(/\/$/, '');
+        const key = card.querySelector('#acKey').value.trim();
+        if(!/^https:\/\/[^\s]+$/.test(url) || key.length < 20) return say('Enter your project URL and anon key.', 'err');
+        localStorage.setItem(LS_CLOUD, JSON.stringify({ url, key }));
+        st.sb = null;
+        try{ await ensureSb(); say('Connection saved. Now sign in with your email.', 'ok'); }
+        catch(e){ say(e.message, 'err'); }
+      };
+      const send = card.querySelector('#acSend');
+      if(send) send.onclick = async () => {
+        const email = card.querySelector('#acEmail').value.trim();
+        if(!/.+@.+\..+/.test(email)) return say('Enter a valid email address.', 'err');
+        try{
+          const sb = await ensureSb();
+          const opts = location.protocol.startsWith('http') ? { emailRedirectTo: location.href.split('#')[0] } : undefined;
+          const { error } = await sb.auth.signInWithOtp({ email, options:opts });
+          if(error) throw error;
+          say('Link sent. Open it on this device, or paste the 6-digit code from the email below.', 'ok');
+        }catch(e){ say(e.message || 'Could not send the link. Is the connection saved?', 'err'); }
+      };
+      const ver = card.querySelector('#acVerify');
+      if(ver) ver.onclick = async () => {
+        const email = card.querySelector('#acEmail').value.trim();
+        const token = card.querySelector('#acCode').value.trim();
+        if(!email || !token) return say('Enter your email and the code.', 'err');
+        try{
+          const sb = await ensureSb();
+          const { error } = await sb.auth.verifyOtp({ email, token, type:'email' });
+          if(error) throw error;
+          const { data } = await sb.auth.getSession();
+          onSession(data.session);
+        }catch(e){ say(e.message || 'That code did not work.', 'err'); }
+      };
+      const out = card.querySelector('#acOut');
+      if(out) out.onclick = async () => {
+        try{ const sb = await ensureSb(); await sb.auth.signOut(); }catch(e){}
+        st.user = null; st.mode = 'local';
+        closeSheet(); await refresh();
+      };
+      const mig = card.querySelector('#acMigrate');
+      if(mig) mig.onclick = async () => {
+        try{
+          const local = readLocal();
+          if(!local.loans.length) return say('Nothing on this device to copy.', 'err');
+          for(const l of local.loans) await apiSaveLoan(l);
+          for(const p of local.pays) await apiSavePay(p);
+          for(const r of local.rates) await apiSaveRate(r);
+          say('Copied ' + local.loans.length + ' loan(s) to your account.', 'ok');
+          await refresh();
+        }catch(e){ say('Copy failed: ' + (e.message||e), 'err'); }
+      };
+      card.querySelector('#acExport').onclick = () => {
+        const blob = new Blob([JSON.stringify({ v:1, exported:dISO(new Date()),
+          loans:st.loans, pays:st.pays, rates:st.rates }, null, 2)], { type:'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'emi-studio-backup-' + dISO(new Date()) + '.json';
+        a.click(); URL.revokeObjectURL(a.href);
+      };
+      const imp = card.querySelector('#acImport'), file = card.querySelector('#acFile');
+      imp.onclick = () => file.click();
+      file.onchange = async () => {
+        const f = file.files[0]; if(!f) return;
+        try{
+          const j = JSON.parse(await f.text());
+          if(!j.loans) throw new Error('Not a studio backup file.');
+          for(const l of j.loans) await apiSaveLoan(l);
+          for(const p of (j.pays||[])) await apiSavePay(p);
+          for(const r of (j.rates||[])) await apiSaveRate(r);
+          say('Imported ' + j.loans.length + ' loan(s).', 'ok');
+          await refresh();
+        }catch(e){ say('Import failed: ' + (e.message||e), 'err'); }
+      };
+    });
+}
+
+/* ---------- session ---------- */
+async function onSession(session){
+  if(!session || !session.user) return;
+  st.user = { id:session.user.id, email:session.user.email };
+  st.mode = 'cloud';
+  try{
+    await loadAll();
+    st.cur = st.loans[0] ? st.loans[0].id : null;
+    closeSheet();
+    render();
+  }catch(e){ console.warn('cloud load failed', e); }
+}
+async function initCloud(){
+  if(!cloudCfg()) return;
+  try{
+    const sb = await ensureSb();
+    const { data } = await sb.auth.getSession();
+    if(data && data.session) await onSession(data.session);
+    sb.auth.onAuthStateChange((ev, sess) => { if(sess) onSession(sess); });
+  }catch(e){ console.warn('cloud init failed', e); }
+}
+
+/* ---------- wire up ---------- */
+$$('#appMode button').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('#trNewLoan').onclick = () => loanSheet(null);
+$('#trEmptyNew').onclick = () => loanSheet(null);
+$('#trAcctBtn').onclick = accountSheet;
+$('#trAddPay').onclick = () => {
+  const loan = st.loans.find(l => l.id === st.cur);
+  if(loan) paySheet(loan);
+};
+$('#trEditLoan').onclick = () => {
+  const loan = st.loans.find(l => l.id === st.cur);
+  if(loan) loanSheet(loan);
+};
+$('#trSheet').addEventListener('click', e => { if(e.target.id === 'trSheet') closeSheet(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
+
+(async function boot(){
+  let v = 'plan';
+  try{ v = localStorage.getItem(LS_VIEW) || 'plan'; }catch(e){}
+  try{
+    await initCloud();
+    if(st.mode !== 'cloud') await loadAll();
+    try{ st.cur = localStorage.getItem(LS_LAST); }catch(e){}
+    if(!st.cur && st.loans[0]) st.cur = st.loans[0].id;
+  }catch(e){ console.warn(e); }
+  setView(v);
+})();
+
+})();
 </script>
 </body>
 </html>

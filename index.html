@@ -335,6 +335,11 @@ body.mode-track .kpi-band,body.mode-track .wrap{display:none}
 .tr-kpi.wide{display:flex;align-items:center;gap:13px}
 .tr-kpi.wide .txt{min-width:0}
 
+/* label / value rows (shared by the track panels and the modal) */
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:12.5px;padding:6px 0}
+.kv span{min-width:0}
+.kv b{font-family:var(--mono);font-weight:600;flex:0 0 auto;text-align:right}
+
 .ring{width:62px;height:62px;flex:0 0 auto;border-radius:50%;position:relative;
   background:conic-gradient(var(--green) calc(var(--p,0) * 1%), #DCE6EF 0);display:grid;place-items:center}
 .ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--cream)}
@@ -402,6 +407,8 @@ body.mode-track .kpi-band,body.mode-track .wrap{display:none}
 }
 @media (max-width:680px){
   .mast-right{width:100%;justify-content:space-between}
+  .app-mode button{padding:9px 16px}
+  .tr-kpi.wide{grid-column:1 / -1}
   .tr-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .tr-kpi{padding:11px 12px}
   .tr-kpi .n{font-size:18px}
@@ -414,7 +421,6 @@ body.mode-track .kpi-band,body.mode-track .wrap{display:none}
 .field select:focus{outline:2px solid rgba(23,103,158,.35);outline-offset:1px}
 body.mode-track .foot{display:none}
 body.mode-track #mastChip{display:none}
-body.mode-track .tr-kpi.wide{grid-column:1 / -1}
 </style>
 </head>
 <body>
@@ -1750,10 +1756,11 @@ function metrics(loan){
   const r = loan.rate / 1200;
   let left = 0;
   if(L.outstanding > 1 && schedEmi > L.outstanding * r)
-    left = Math.ceil(Math.log(schedEmi / (schedEmi - L.outstanding * r)) / Math.log(1 + r));
-  /* the balance is as of the last recorded payment, so project from there */
+    left = Math.ceil(Math.log(schedEmi / (schedEmi - L.outstanding * r)) / Math.log(1 + r) - 1e-6);
+  /* the balance is as of the last recorded payment, so project from there;
+     EMI #1 falls in the anchor month itself, hence left - 1 */
   const anchor = L.last ? pMonth(L.last) : pMonth(loan.firstEmi);
-  const closeDate = left ? addMonths(anchor, left) : anchor;
+  const closeDate = left ? addMonths(anchor, Math.max(0, left - 1)) : anchor;
   const baseClose = addMonths(pMonth(loan.firstEmi), loan.months - 1);
   const savedMonths = left ? Math.max(0, Math.round((baseClose - closeDate) / 2629800000)) : 0;
   const tol = Math.max(1000, loan.principal * 0.0005);
@@ -1928,8 +1935,9 @@ function render(){
     '<div class="kv"><span>Original payoff</span><b>' + mLabel(m.baseClose) + '</b></div>' +
     '<div class="kv"><span>Interest still to pay</span><b>' + money(remainingInt) + '</b></div>' +
     (m.savedMonths ? '<div class="kv"><span>Closed early by</span><b class="pos">' + fmtDur(m.savedMonths) + '</b></div>' : '') +
-    '<p class="tr-note">Projected from the last recorded payment (' + fDate(m.last || loan.firstEmi + '-01') +
-      '), assuming the scheduled EMI continues unchanged with no further prepayments.</p>';
+    '<p class="tr-note">' + (m.last
+      ? 'Projected from the last recorded payment (' + fDate(m.last) + '), assuming the scheduled EMI continues unchanged with no further prepayments.'
+      : 'No payments recorded yet — this runs from the first EMI (' + mLabel(pMonth(loan.firstEmi)) + ') at the scheduled EMI.') + '</p>';
 }
 
 async function refresh(){ await loadAll(); render(); }

@@ -654,6 +654,7 @@ body.mode-track #mastChip{display:none}
         <h2 class="card-title" style="margin:0"><span class="t" id="trTitle">Loan</span></h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn sm" id="trAddPay">+ Record payment</button>
+          <button type="button" class="btn ghost sm" id="trToPlan">Plan a prepayment</button>
           <button type="button" class="btn ghost sm" id="trEditLoan">Edit loan</button>
         </div>
       </div>
@@ -1722,7 +1723,7 @@ function buildLedger(loan, pays, rates){
     if(a.paidOn !== b.paidOn) return a.paidOn < b.paidOn ? -1 : 1;
     return a.kind === 'prepayment' ? 1 : -1;
   });
-  let bal = loan.principal, tInt = 0, tPrin = 0, emis = 0, capped = 0;
+  let bal = loan.principal, tInt = 0, tPrin = 0, emis = 0, capped = 0, negAmort = 0, lastEmi = 0;
   const out = rows.map(p => {
     const r = rateOn(rates, loan.rate, p.paidOn) / 1200;
     let interest = 0, principal = 0;
@@ -1734,6 +1735,8 @@ function buildLedger(loan, pays, rates){
     } else {
       interest = Math.round(bal * r);
       principal = Math.min(p.amount - interest, bal);
+      if(principal < -0.5) negAmort++;      /* paid less than the interest due */
+      lastEmi = p.amount;
       emis++;
     }
     bal = Math.max(0, bal - principal);
@@ -1742,7 +1745,7 @@ function buildLedger(loan, pays, rates){
       interest, principal, balance:bal, rate:Math.round(r * 1200 * 100) / 100 };
   });
   return { rows:out, outstanding:bal, interestPaid:tInt, principalPaid:tPrin,
-           emis, last:out.length ? out[out.length-1].paidOn : null, capped };
+           emis, last:out.length ? out[out.length-1].paidOn : null, capped, negAmort, lastEmi };
 }
 function metrics(loan){
   const pays = st.pays.filter(p => p.loanId === loan.id);
@@ -1753,19 +1756,33 @@ function metrics(loan){
   const m = L.emis;
   const baseBal = (m > 0 && base.rows[m-1]) ? base.rows[m-1].balance : loan.principal;
   const ahead = L.outstanding - baseBal;   /* negative = less owed than planned */
-  const r = loan.rate / 1200;
-  let left = 0;
-  if(L.outstanding > 1 && schedEmi > L.outstanding * r)
-    left = Math.ceil(Math.log(schedEmi / (schedEmi - L.outstanding * r)) / Math.log(1 + r) - 1e-6);
-  /* the balance is as of the last recorded payment, so project from there;
-     EMI #1 falls in the anchor month itself, hence left - 1 */
-  const anchor = L.last ? pMonth(L.last) : pMonth(loan.firstEmi);
-  const closeDate = left ? addMonths(anchor, Math.max(0, left - 1)) : anchor;
+  const rates = ratesFor(loan.id);
+  /* history keeps the rate that applied on each payment date; the projection
+     must use the rate in force today, or a recorded reset would be ignored */
+  const today = new Date();
+  const effRate = rateOn(rates, loan.rate, dISO(today));
+  const r = effRate / 1200;
+  /* what he really pays: his last EMI, else the scheduled one */
+  const emiNow = L.lastEmi > 0 ? L.lastEmi : schedEmi;
+  let left = 0, unamortising = false;
+  if(L.outstanding > 1){
+    if(r <= 0){
+      left = Math.ceil(L.outstanding / Math.max(1, emiNow));
+    } else if(emiNow > L.outstanding * r){
+      left = Math.ceil(Math.log(emiNow / (emiNow - L.outstanding * r)) / Math.log(1 + r) - 1e-6);
+    } else {
+      unamortising = true;          /* the payment no longer covers the interest */
+    }
+  }
+  /* EMI #1 already falls in the anchor month, so the next one starts the month after */
+  const next = L.last ? addMonths(pMonth(L.last), 1) : pMonth(loan.firstEmi);
+  const closeDate = left ? addMonths(next, Math.max(0, left - 1)) : next;
   const baseClose = addMonths(pMonth(loan.firstEmi), loan.months - 1);
   const savedMonths = left ? Math.max(0, Math.round((baseClose - closeDate) / 2629800000)) : 0;
   const tol = Math.max(1000, loan.principal * 0.0005);
-  return Object.assign({}, L, { cfg, base, schedEmi, ahead, aheadTol:tol, monthsLeft:left,
-    closeDate, baseClose, savedMonths, anchor, remaining:Math.max(0, loan.months - m) });
+  return Object.assign({}, L, { cfg, base, schedEmi, emiNow, effRate, ahead, aheadTol:tol,
+    monthsLeft:left, unamortising, closeDate, baseClose, savedMonths, anchor:next,
+    remaining:Math.max(0, loan.months - m) });
 }
 
 /* ---------- view state ---------- */
@@ -1782,8 +1799,7 @@ function setView(v){
 }
 
 /* ---------- render ---------- */
-function kpi(label, num, sub, cls){
-  return '<div class="tr-kpi' + (cls ? ' ' + cls : '') + '"><div class="l">' + label +
+function kpi(label, num, sub, cls){  return '<div class="tr-kpi' + (cls ? ' ' + cls : '') + '"><div class="l">' + label +
     '</div><div class="n">' + num + '</div><div class="s">' + sub + '</div></div>';
 }
 function acctChip(){
@@ -1825,6 +1841,7 @@ function render(){
 
   /* KPI band */
   const pct = loan.principal ? clamp(m.principalPaid / loan.principal * 100, 0, 100) : 0;
+  const moneyS = v => (v < -0.5 ? '−' : '') + money(Math.abs(v));
   const aheadTxt = !m.emis ? '—'
     : m.ahead < -m.aheadTol ? (short(Math.abs(m.ahead)) + ' ahead')
     : m.ahead > m.aheadTol ? (short(m.ahead) + ' behind')
@@ -1837,10 +1854,10 @@ function render(){
     kpi('Outstanding principal', money(m.outstanding),
         loan.status === 'proposed' ? 'not drawn yet' : (m.emis + ' of ' + loan.months + ' EMIs paid')) +
     '<div class="tr-kpi wide"><div class="ring" style="--p:' + pct.toFixed(1) + '"><b>' + Math.round(pct) + '%</b></div>' +
-      '<div class="txt"><div class="l">Principal repaid</div><div class="n">' + money(m.principalPaid) +
+      '<div class="txt"><div class="l">Principal repaid</div><div class="n">' + moneyS(m.principalPaid) +
       '</div><div class="s">of ' + short(loan.principal) + ' borrowed</div></div></div>' +
     kpi('Interest paid so far', money(m.interestPaid),
-        m.emis ? 'across ' + m.emis + ' EMIs' : '—') +
+        m.emis ? 'across ' + m.emis + ' EMI' + (m.emis === 1 ? '' : 's') : '—') +
     kpi('Versus schedule', aheadTxt, aheadSub);
 
   /* heatmap */
@@ -1911,9 +1928,12 @@ function render(){
     await refresh();
   });
   $('#trTblNote').innerHTML = rows.length
-    ? '<b>' + rows.length + '</b> payments recorded' + (rows.length > 300 ? ' (showing the latest 300)' : '') +
+    ? '<b>' + rows.length + '</b> payment' + (rows.length === 1 ? '' : 's') + ' recorded' +
+      (rows.length > 300 ? ' (showing the latest 300)' : '') +
       '. Interest is computed at monthly rest on the opening balance of each EMI; prepayments go entirely to principal.' +
-      (m.capped ? ' One prepayment exceeded the balance and was capped.' : '')
+      (m.capped ? ' One prepayment exceeded the balance and was capped.' : '') +
+      (m.negAmort ? ' <b style="color:#B3261E">' + m.negAmort + ' payment' + (m.negAmort > 1 ? 's were' : ' was') +
+        ' below the interest due that month, so the balance grew.</b>' : '')
     : 'Record your EMIs and prepayments here and the studio will keep the balance, interest and tenure up to date.';
 
   /* rate changes */
@@ -1927,17 +1947,22 @@ function render(){
   const rb = $('#trAddRate'); if(rb) rb.onclick = () => rateSheet(loan, rl);
 
   /* projection */
-  const remainingInt = Math.max(0, m.monthsLeft * m.schedEmi - m.outstanding);
-  $('#trProj').innerHTML =
-    '<div class="kv"><span>Scheduled EMI</span><b>' + money(m.schedEmi) + '</b></div>' +
-    '<div class="kv"><span>Projected payoff</span><b>' + (m.outstanding <= 1 ? 'closed' : mLabel(m.closeDate)) + '</b></div>' +
-    '<div class="kv"><span>Months left</span><b>' + (m.outstanding <= 1 ? 0 : m.monthsLeft) + '</b></div>' +
-    '<div class="kv"><span>Original payoff</span><b>' + mLabel(m.baseClose) + '</b></div>' +
-    '<div class="kv"><span>Interest still to pay</span><b>' + money(remainingInt) + '</b></div>' +
-    (m.savedMonths ? '<div class="kv"><span>Closed early by</span><b class="pos">' + fmtDur(m.savedMonths) + '</b></div>' : '') +
-    '<p class="tr-note">' + (m.last
-      ? 'Projected from the last recorded payment (' + fDate(m.last) + '), assuming the scheduled EMI continues unchanged with no further prepayments.'
-      : 'No payments recorded yet — this runs from the first EMI (' + mLabel(pMonth(loan.firstEmi)) + ') at the scheduled EMI.') + '</p>';
+  const remainingInt = Math.max(0, m.monthsLeft * m.emiNow - m.outstanding);
+  $('#trProj').innerHTML = m.unamortising
+    ? '<div class="kv"><span>EMI in force</span><b>' + money(m.emiNow) + '</b></div>' +
+      '<div class="kv"><span>Interest due each month</span><b class="neg">' + money(Math.round(m.outstanding * m.effRate / 1200)) + '</b></div>' +
+      '<p class="tr-note" style="color:#B3261E"><b>The EMI no longer covers the monthly interest.</b> ' +
+      'The balance is growing, not shrinking, so the loan would never close. Increase the EMI, or make a prepayment.</p>'
+    : '<div class="kv"><span>EMI in force</span><b>' + money(m.emiNow) + '</b>' +
+        (Math.abs(m.effRate - loan.rate) > 0.001 ? ' <span style="font-size:11px;color:var(--ink2)">(' + m.effRate.toFixed(2) + '% now)</span>' : '') + '</div>' +
+      '<div class="kv"><span>Projected payoff</span><b>' + (m.outstanding <= 1 ? 'closed' : mLabel(m.closeDate)) + '</b></div>' +
+      '<div class="kv"><span>Months left</span><b>' + (m.outstanding <= 1 ? 0 : m.monthsLeft) + '</b></div>' +
+      '<div class="kv"><span>Original payoff</span><b>' + mLabel(m.baseClose) + '</b></div>' +
+      '<div class="kv"><span>Interest still to pay</span><b>' + money(remainingInt) + '</b></div>' +
+      (m.savedMonths ? '<div class="kv"><span>Closed early by</span><b class="pos">' + fmtDur(m.savedMonths) + '</b></div>' : '') +
+      '<p class="tr-note">' + (m.last
+        ? 'Projected from the last recorded payment (' + fDate(m.last) + '), assuming the same EMI continues with no further prepayments.'
+        : 'No payments recorded yet — this runs from the first EMI (' + mLabel(pMonth(loan.firstEmi)) + ') at the scheduled EMI.') + '</p>';
 }
 
 async function refresh(){ await loadAll(); render(); }
@@ -2150,7 +2175,7 @@ function accountSheet(){
           const { error } = await sb.auth.signInWithOtp({ email, options:opts });
           if(error) throw error;
           say('Link sent. Open it on this device, or paste the 6-digit code from the email below.', 'ok');
-        }catch(e){ say(e.message || 'Could not send the link. Is the connection saved?', 'err'); }
+        }catch(e){ say(friendlyAuthError(e), 'err'); }
       };
       const ver = card.querySelector('#acVerify');
       if(ver) ver.onclick = async () => {
@@ -2163,7 +2188,7 @@ function accountSheet(){
           if(error) throw error;
           const { data } = await sb.auth.getSession();
           onSession(data.session);
-        }catch(e){ say(e.message || 'That code did not work.', 'err'); }
+        }catch(e){ say(friendlyAuthError(e), 'err'); }
       };
       const out = card.querySelector('#acOut');
       if(out) out.onclick = async () => {
@@ -2209,6 +2234,18 @@ function accountSheet(){
 }
 
 /* ---------- session ---------- */
+function friendlyAuthError(e){
+  const m = String((e && (e.message || e.error_description || e)) || '');
+  if(/failed to fetch|networkerror|load failed|network request failed/i.test(m))
+    return 'Could not reach your Supabase project. Check the project URL, and that the project is not paused.';
+  if(/rate limit|too many/i.test(m))
+    return 'Too many attempts — wait a minute, then try again.';
+  if(/invalid|expired/i.test(m))
+    return 'That sign-in code is not valid or has expired. Request a new one.';
+  if(/email not confirmed|signup/i.test(m))
+    return 'That email could not be used. Check the address and try again.';
+  return m || 'Something went wrong. Try again.';
+}
 async function onSession(session){
   if(!session || !session.user) return;
   st.user = { id:session.user.id, email:session.user.email };
@@ -2242,6 +2279,27 @@ $('#trAddPay').onclick = () => {
 $('#trEditLoan').onclick = () => {
   const loan = st.loans.find(l => l.id === st.cur);
   if(loan) loanSheet(loan);
+};
+/* hand the loan's live position to the planner so "how can I save more" needs no retyping */
+$('#trToPlan').onclick = () => {
+  const loan = st.loans.find(l => l.id === st.cur);
+  if(!loan) return;
+  const m = metrics(loan);
+  const nextM = m.last ? addMonths(pMonth(m.last), 1) : pMonth(loan.firstEmi);
+  $('#P').value = Math.round(m.outstanding > 1 ? m.outstanding : loan.principal);
+  $('#rate').value = r2(m.effRate);
+  $('#years').value = r2(clamp((m.monthsLeft || loan.months) / 12, 1, 40));
+  $('#start').value = iso(nextM);
+  $('#extraOn').checked = false;
+  $('#annualOn').checked = false;
+  $$('#modeSeg button').forEach(b => toggleSeg(b, b.dataset.mode === 'rt'));
+  $$('#stepSeg button').forEach(b => toggleSeg(b, b.dataset.step === 'none'));
+  $('#modeHint').textContent = 'EMI stays fixed — every prepayment shortens the tenure (saves the most interest).';
+  renderLumpRows([]);
+  $$('#Pchips .chip').forEach(c => c.classList.remove('on'));
+  recalc();
+  setView('plan');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 $('#trSheet').addEventListener('click', e => { if(e.target.id === 'trSheet') closeSheet(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });

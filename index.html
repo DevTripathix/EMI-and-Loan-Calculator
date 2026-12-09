@@ -2128,7 +2128,9 @@ function rateSheet(loan, list){
 function accountSheet(){
   const cfg = cloudCfg() || {};
   const signedIn = st.mode === 'cloud' && st.user;
-  const hasLocal = st.loans.length > 0 && st.mode !== 'cloud';
+  /* read the device store, not st.loans: once signed in st.loans holds the cloud
+     rows and the device copy is exactly what still needs copying up. */
+  const hasLocal = signedIn && readLocal().loans.length > 0;
   openSheet('Account & cloud sync',
     '<div class="kv"><span>Status</span><b>' + (signedIn ? esc(st.user.email || 'Signed in') : 'On this device only') + '</b></div>' +
     '<p class="tr-note">Signed out, everything stays in this browser. Sign in and your loans sync across devices, protected by row-level security so only you can read them.</p>' +
@@ -2144,10 +2146,10 @@ function accountSheet(){
       : '<div class="field"><label for="acEmail">Email for sign-in</label>' +
         '<input type="email" id="acEmail" placeholder="you@example.com"></div>' +
         '<button type="button" class="btn block" id="acSend">Email me a sign-in link</button>' +
-        '<div class="field" style="margin-top:10px"><label for="acCode">Or paste the 6-digit code</label>' +
+        '<div class="field" style="margin-top:10px"><label for="acCode">Or paste the 6-digit code (if your email shows one)</label>' +
         '<input type="text" id="acCode" inputmode="numeric" placeholder="123456"></div>' +
         '<button type="button" class="btn ghost block" id="acVerify">Verify code</button>') +
-    (hasLocal && signedIn ? '<hr><button type="button" class="btn ghost block" id="acMigrate">Copy this device\'s loans into my account</button>' : '') +
+    (hasLocal ? '<hr><button type="button" class="btn ghost block" id="acMigrate">Copy this device\'s loans into my account (' + readLocal().loans.length + ')</button>' : '') +
     '<hr><div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button type="button" class="btn ghost sm" id="acExport">Export JSON</button>' +
       '<button type="button" class="btn ghost sm" id="acImport">Import JSON</button>' +

@@ -40,14 +40,21 @@ Interest is calculated at monthly rest on the opening balance of each EMI, and a
 
 Without signing in, everything stays in the browser's local storage on that device — nothing is uploaded, and nothing survives clearing site data (use **Account → Export JSON** for a backup).
 
-To sync across devices, connect a free Supabase project:
+To sync across devices, sign in from **Track → Account**:
+
+1. **Continue with Google**, or use your email and a password (create an account on the same screen).
+2. Forgotten passwords are reset by email; a passwordless sign-in link works too.
+3. If you have loans saved on this device, click **Copy this device's loans into my account**.
+
+The backend ships with the app — there is nothing to configure. The publishable key in `index.html` is public by design; row-level security is what keeps each account's rows private. Anyone forking this should point it at their own Supabase project with the schema below.
+
+### Running your own backend
 
 1. Create a project at [supabase.com](https://supabase.com) and open **SQL Editor**.
 2. Run [`supabase-schema.sql`](supabase-schema.sql) — it creates the four tables, locks each row to its owner with row-level security, and grants the signed-in role access to them.
-3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key.
-4. In the app open **Account**, paste both, and click **Save connection**.
-5. Sign in with your email — you get a sign-in link (and a 6-digit code if you add `{{ .Token }}` to the Magic Link template under **Authentication → Email Templates**).
-6. If you have loans saved on this device, click **Copy this device's loans into my account**.
+3. In **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key into `SUPA_URL` and `SUPA_KEY` at the top of the app script.
+4. Under **Authentication → URL Configuration**, set the Site URL and add your host to the redirect allow-list.
+5. Google sign-in: create an OAuth client in Google Cloud Console (type *Web application*), add `<your-project>.supabase.co/auth/v1/callback` as the authorised redirect URI, then paste the client ID and secret into **Authentication → Providers → Google**. The app's Google button detects whether the provider is on and explains itself if it is not.
 
 The anon key is meant to be public; row-level security is what keeps each account's data private. No PAN, account number or bank credential is ever stored.
 

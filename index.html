@@ -158,6 +158,20 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .od-out:empty{display:none}
 .od-out b{color:#0E7C66;font-variant-numeric:tabular-nums}
 
+/* ---------- sign-in screen ---------- */
+.btn.auth-g{background:#fff;color:#0F2033;border:1px solid #CBD6E1;font-weight:600}
+.btn.auth-g:hover{background:#F7FAFD;border-color:#9FB4C6;color:#0F2033}
+.auth-g svg{flex:0 0 auto}
+.auth-or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--ink2);font-size:11.5px}
+.auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.auth-or span{white-space:nowrap}
+.auth-alt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.linkbtn{border:0;background:none;padding:2px 0;color:#17679E;font:600 12.5px inherit;cursor:pointer;text-align:left}
+.linkbtn:hover{text-decoration:underline}
+.auth-who{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;background:var(--wash,#F2F5F9);
+  font-size:13px;color:#0F2033;margin-bottom:10px;overflow-wrap:anywhere}
+.auth-dot{width:8px;height:8px;border-radius:50%;background:#0E7C66;flex:0 0 auto}
+
 /* ---------- lumpsum rows ---------- */
 .lump-list{display:grid;gap:8px;margin-top:6px}
 .lump-row{display:grid;grid-template-columns:minmax(0,1fr) 80px 22px;gap:8px;align-items:center}
@@ -650,7 +664,7 @@ body.mode-track #mastChip{display:none}
   <div class="tr-bar">
     <div class="tr-loans" id="trLoans"></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <span class="acct-chip" id="trAcctChip"><span class="dot"></span><span id="trAcctText">On this device</span></span>
+      <span class="acct-chip" id="trAcctChip"><span class="dot"></span><span id="trAcctText">Sign in</span></span>
       <button type="button" class="btn ghost sm" id="trNewLoan">+ New loan</button>
       <button type="button" class="btn ghost sm" id="trAcctBtn">Account</button>
     </div>
@@ -1629,6 +1643,12 @@ recalc();
 const LS_DATA='emiStudio.ledger.v1', LS_CLOUD='emiStudio.cloud.v1',
       LS_LAST='emiStudio.lastLoan.v1', LS_VIEW='emiStudio.view.v1';
 
+/* The project connection ships with the app — nobody should ever have to paste a
+   URL or a key. The publishable key is public by design: every table is guarded
+   by row-level security, so it can only ever reach the signed-in user's rows. */
+const SUPA_URL = 'https://tbrvxoifaktswlravtbh.supabase.co';
+const SUPA_KEY = 'sb_publishable_YGemLLqYV0P4Td8wytmgWg_U5CKUr3e';
+
 const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
   : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2,9);
 const p2 = n => String(n).padStart(2,'0');
@@ -1652,7 +1672,19 @@ function writeLocal(){
 }
 
 /* ---------- storage: cloud ---------- */
-function cloudCfg(){ try{ return JSON.parse(localStorage.getItem(LS_CLOUD) || 'null'); }catch(e){ return null; } }
+function cloudCfg(){
+  /* a stored override wins, so a fork can point at its own project without a rebuild */
+  try{ const o = JSON.parse(localStorage.getItem(LS_CLOUD) || 'null');
+       if(o && o.url && o.key) return o; }catch(e){}
+  return { url: SUPA_URL, key: SUPA_KEY };
+}
+function hasStoredSession(){
+  try{
+    for(const k of Object.keys(localStorage))
+      if(k.indexOf('sb-') === 0 && /-auth-token$/.test(k) && localStorage.getItem(k)) return true;
+  }catch(e){}
+  return location.hash.indexOf('access_token=') >= 0;
+}
 function loadScript(src){
   return new Promise((res, rej) => {
     const s = document.createElement('script');
@@ -1922,7 +1954,7 @@ function acctChip(){
   if(!chip) return;
   const cloud = st.mode === 'cloud' && st.user;
   chip.classList.toggle('cloud', !!cloud);
-  $('#trAcctText').textContent = cloud ? (st.user.email || 'Signed in') : 'On this device';
+  $('#trAcctText').textContent = cloud ? (st.user.email || 'Signed in') : 'Sign in';
 }
 function render(){
   if(!document.body.classList.contains('mode-track')) return;
@@ -2315,78 +2347,166 @@ function odSheet(loan, list){
 }
 
 function accountSheet(){
-  const cfg = cloudCfg() || {};
   const signedIn = st.mode === 'cloud' && st.user;
   /* read the device store, not st.loans: once signed in st.loans holds the cloud
      rows and the device copy is exactly what still needs copying up. */
   const hasLocal = signedIn && readLocal().loans.length > 0;
-  openSheet('Account & cloud sync',
-    '<div class="kv"><span>Status</span><b>' + (signedIn ? esc(st.user.email || 'Signed in') : 'On this device only') + '</b></div>' +
-    '<p class="tr-note">Signed out, everything stays in this browser. Sign in and your loans sync across devices, protected by row-level security so only you can read them.</p>' +
-    '<hr>' +
-    '<div class="field"><label for="acUrl">Supabase project URL</label>' +
-      '<input type="text" id="acUrl" placeholder="https://xxxx.supabase.co" value="' + esc(cfg.url||'') + '"></div>' +
-    '<div class="field"><label for="acKey">Anon public key</label>' +
-      '<input type="text" id="acKey" placeholder="eyJhbGciOi..." value="' + esc(cfg.key||'') + '"></div>' +
-    '<button type="button" class="btn ghost block" id="acConnect">Save connection</button>' +
-    '<hr>' +
-    (signedIn
-      ? '<button type="button" class="btn block" id="acOut">Sign out</button>'
-      : '<div class="field"><label for="acEmail">Email for sign-in</label>' +
-        '<input type="email" id="acEmail" placeholder="you@example.com"></div>' +
-        '<button type="button" class="btn block" id="acSend">Email me a sign-in link</button>' +
-        '<div class="field" style="margin-top:10px"><label for="acCode">Or paste the 6-digit code (if your email shows one)</label>' +
-        '<input type="text" id="acCode" inputmode="numeric" placeholder="123456"></div>' +
-        '<button type="button" class="btn ghost block" id="acVerify">Verify code</button>') +
-    (hasLocal ? '<hr><button type="button" class="btn ghost block" id="acMigrate">Copy this device\'s loans into my account (' + readLocal().loans.length + ')</button>' : '') +
+  const devLoans = readLocal().loans.length;
+
+  const G = '<svg viewBox="0 0 48 48" aria-hidden="true" width="17" height="17">' +
+    '<path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/>' +
+    '<path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v9.3h12.7c-.3 2.1-1.7 5.3-4.8 7.4l7.7 6c4.5-4.2 6.9-10.3 6.9-18.6z"/>' +
+    '<path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/>' +
+    '<path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.4-8.2 2.4-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>';
+
+  const signedHtml =
+    '<div class="auth-who"><span class="auth-dot"></span><b>' + esc((st.user && st.user.email) || 'Signed in') + '</b></div>' +
+    '<p class="tr-note">Your loans are saved to your account and follow you to any device you sign in on. Row-level security means only you can read them.</p>' +
+    (hasLocal ? '<button type="button" class="btn block" id="acMigrate">Copy this device\'s loans into my account (' + devLoans + ')</button><hr>' : '<hr>') +
+    '<div class="field"><label for="acPass">Set or change your password</label>' +
+      '<input type="password" id="acPass" autocomplete="new-password" placeholder="At least 6 characters"></div>' +
+    '<button type="button" class="btn ghost block" id="acSetPass">Save password</button>' +
     '<hr><div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button type="button" class="btn ghost sm" id="acExport">Export JSON</button>' +
       '<button type="button" class="btn ghost sm" id="acImport">Import JSON</button>' +
       '<input type="file" id="acFile" accept=".json" hidden></div>' +
-    '<div class="sheet-msg" id="acMsg"></div>',
+    '<hr><button type="button" class="btn block" id="acOut">Sign out</button>' +
+    '<div class="sheet-msg" id="acMsg"></div>';
+
+  const outHtml =
+    '<p class="tr-note" style="margin-top:0">Sign in so your plan and ledger follow you between phone and laptop.</p>' +
+    '<button type="button" class="btn block auth-g" id="acGoogle">' + G + '<span>Continue with Google</span></button>' +
+    '<div class="auth-or"><span>or use your email</span></div>' +
+    '<div class="field"><label for="acEmail">Email</label>' +
+      '<input type="email" id="acEmail" autocomplete="email" placeholder="you@example.com"></div>' +
+    '<div class="field"><label for="acPass">Password</label>' +
+      '<input type="password" id="acPass" autocomplete="current-password" placeholder="At least 6 characters"></div>' +
+    '<button type="button" class="btn block" id="acGo">Sign in</button>' +
+    '<div class="auth-alt">' +
+      '<button type="button" class="linkbtn" id="acSwap">New here? Create an account</button>' +
+      '<button type="button" class="linkbtn" id="acForgot">Forgot password?</button></div>' +
+    '<button type="button" class="btn ghost block" id="acMagic">Email me a sign-in link instead</button>' +
+    '<div class="sheet-msg" id="acMsg"></div>';
+
+  openSheet(signedIn ? 'Your account' : 'Sign in', signedIn ? signedHtml : outHtml,
     card => {
       const msg = card.querySelector('#acMsg');
       const say = (t, cls) => { msg.className = 'sheet-msg ' + (cls||''); msg.textContent = t; };
-      card.querySelector('#acConnect').onclick = async () => {
-        const url = card.querySelector('#acUrl').value.trim().replace(/\/$/, '');
-        const key = card.querySelector('#acKey').value.trim();
-        if(!/^https:\/\/[^\s]+$/.test(url) || key.length < 20) return say('Enter your project URL and anon key.', 'err');
-        localStorage.setItem(LS_CLOUD, JSON.stringify({ url, key }));
-        st.sb = null;
-        try{ await ensureSb(); say('Connection saved. Now sign in with your email.', 'ok'); }
-        catch(e){ say(e.message, 'err'); }
-      };
-      const send = card.querySelector('#acSend');
-      if(send) send.onclick = async () => {
-        const email = card.querySelector('#acEmail').value.trim();
-        if(!/.+@.+\..+/.test(email)) return say('Enter a valid email address.', 'err');
-        try{
-          const sb = await ensureSb();
-          const opts = location.protocol.startsWith('http') ? { emailRedirectTo: location.href.split('#')[0] } : undefined;
-          const { error } = await sb.auth.signInWithOtp({ email, options:opts });
-          if(error) throw error;
-          say('Link sent. Open it on this device, or paste the 6-digit code from the email below.', 'ok');
-        }catch(e){ say(friendlyAuthError(e), 'err'); }
-      };
-      const ver = card.querySelector('#acVerify');
-      if(ver) ver.onclick = async () => {
-        const email = card.querySelector('#acEmail').value.trim();
-        const token = card.querySelector('#acCode').value.trim();
-        if(!email || !token) return say('Enter your email and the code.', 'err');
-        try{
-          const sb = await ensureSb();
-          const { error } = await sb.auth.verifyOtp({ email, token, type:'email' });
-          if(error) throw error;
-          const { data } = await sb.auth.getSession();
-          onSession(data.session);
-        }catch(e){ say(friendlyAuthError(e), 'err'); }
-      };
+      const busy = b => { if(!b) return; b.disabled = true; setTimeout(() => { b.disabled = false; }, 1200); };
+
+      /* ---- signed in ---- */
       const out = card.querySelector('#acOut');
       if(out) out.onclick = async () => {
         try{ const sb = await ensureSb(); await sb.auth.signOut(); }catch(e){}
         st.user = null; st.mode = 'local';
         closeSheet(); await refresh();
       };
+      const sp = card.querySelector('#acSetPass');
+      if(sp) sp.onclick = async () => {
+        const pw = card.querySelector('#acPass').value;
+        if(pw.length < 6) return say('Use at least 6 characters.', 'err');
+        busy(sp);
+        try{
+          const sb = await ensureSb();
+          const { error } = await sb.auth.updateUser({ password: pw });
+          if(error) throw error;
+          card.querySelector('#acPass').value = '';
+          say('Password saved. You can now sign in with your email and password.', 'ok');
+        }catch(e){ say(friendlyAuthError(e), 'err'); }
+      };
+
+      /* ---- signed out ---- */
+      let mode = 'in';
+      const go = card.querySelector('#acGo');
+      const swap = card.querySelector('#acSwap');
+      const mail = () => card.querySelector('#acEmail').value.trim();
+      const passEl = () => card.querySelector('#acPass');
+
+      const google = card.querySelector('#acGoogle');
+      if(google) google.onclick = async () => {
+        busy(google);
+        try{
+          const sb = await ensureSb();
+          /* Supabase would answer a disabled provider with a raw JSON 400 page, so ask
+             first and explain instead of navigating the user away from their data. */
+          const c = cloudCfg();
+          let on = true;
+          try{
+            const res = await fetch(c.url + '/auth/v1/settings', { headers: { apikey: c.key } });
+            const s = await res.json();
+            if(s && s.external && s.external.google !== true) on = false;
+          }catch(e){ /* offline: let the redirect try */ }
+          if(!on){
+            say('Google sign-in still needs its one-time setup — use your email and password, or a sign-in link, for now.', 'err');
+            return;
+          }
+          const { error } = await sb.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: location.href.split('#')[0], queryParams: { prompt: 'select_account' } }
+          });
+          if(error) throw error;
+          say('Opening Google…', 'ok');
+        }catch(e){ say(friendlyAuthError(e), 'err'); }
+      };
+
+      if(go) go.onclick = async () => {
+        const email = mail(), pw = passEl().value;
+        if(!/.+@.+\..+/.test(email)) return say('Enter a valid email address.', 'err');
+        if(pw.length < 6) return say('Password must be at least 6 characters.', 'err');
+        busy(go);
+        try{
+          const sb = await ensureSb();
+          if(mode === 'in'){
+            const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+            if(error) throw error;
+            await onSession(data.session);
+            closeSheet();
+          } else {
+            const { data, error } = await sb.auth.signUp({ email, password: pw,
+              options: { emailRedirectTo: location.href.split('#')[0] } });
+            if(error) throw error;
+            if(data.session){ await onSession(data.session); closeSheet(); }
+            else say('Account created. Check your inbox to confirm your address, then sign in.', 'ok');
+          }
+        }catch(e){ say(friendlyAuthError(e), 'err'); }
+      };
+
+      if(swap) swap.onclick = () => {
+        mode = mode === 'in' ? 'up' : 'in';
+        go.textContent = mode === 'in' ? 'Sign in' : 'Create account';
+        swap.textContent = mode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in';
+        passEl().setAttribute('autocomplete', mode === 'in' ? 'current-password' : 'new-password');
+        msg.className = 'sheet-msg'; msg.textContent = '';
+      };
+
+      const forgot = card.querySelector('#acForgot');
+      if(forgot) forgot.onclick = async () => {
+        const email = mail();
+        if(!/.+@.+\..+/.test(email)) return say('Type your email above first, then tap this.', 'err');
+        busy(forgot);
+        try{
+          const sb = await ensureSb();
+          const { error } = await sb.auth.resetPasswordForEmail(email,
+            { redirectTo: location.href.split('#')[0] });
+          if(error) throw error;
+          say('Reset link sent to ' + email + '. Open it, then set a new password here.', 'ok');
+        }catch(e){ say(friendlyAuthError(e), 'err'); }
+      };
+
+      const magic = card.querySelector('#acMagic');
+      if(magic) magic.onclick = async () => {
+        const email = mail();
+        if(!/.+@.+\..+/.test(email)) return say('Enter a valid email address.', 'err');
+        busy(magic);
+        try{
+          const sb = await ensureSb();
+          const opts = location.protocol.startsWith('http') ? { emailRedirectTo: location.href.split('#')[0] } : undefined;
+          const { error } = await sb.auth.signInWithOtp({ email, options:opts });
+          if(error) throw error;
+          say('Link sent to ' + email + '. Open it on this device to sign in.', 'ok');
+        }catch(e){ say(friendlyAuthError(e), 'err'); }
+      };
+
       const mig = card.querySelector('#acMigrate');
       if(mig) mig.onclick = async () => {
         try{
@@ -2400,7 +2520,8 @@ function accountSheet(){
           await refresh();
         }catch(e){ say('Copy failed: ' + (e.message||e), 'err'); }
       };
-      card.querySelector('#acExport').onclick = () => {
+      const ex = card.querySelector('#acExport');
+      if(ex) ex.onclick = () => {
         const blob = new Blob([JSON.stringify({ v:1, exported:dISO(new Date()),
           loans:st.loans, pays:st.pays, rates:st.rates, ods:st.ods }, null, 2)], { type:'application/json' });
         const a = document.createElement('a');
@@ -2409,6 +2530,7 @@ function accountSheet(){
         a.click(); URL.revokeObjectURL(a.href);
       };
       const imp = card.querySelector('#acImport'), file = card.querySelector('#acFile');
+      if(imp && file){
       imp.onclick = () => file.click();
       file.onchange = async () => {
         const f = file.files[0]; if(!f) return;
@@ -2423,6 +2545,7 @@ function accountSheet(){
           await refresh();
         }catch(e){ say('Import failed: ' + (e.message||e), 'err'); }
       };
+      }
     });
 }
 
@@ -2430,12 +2553,22 @@ function accountSheet(){
 function friendlyAuthError(e){
   const m = String((e && (e.message || e.error_description || e)) || '');
   if(/failed to fetch|networkerror|load failed|network request failed/i.test(m))
-    return 'Could not reach your Supabase project. Check the project URL, and that the project is not paused.';
+    return 'Could not reach the sign-in service. Check your connection and try again.';
+  if(/invalid login credentials/i.test(m))
+    return 'That email and password do not match. If you have never set a password, use “Continue with Google” or request a sign-in link.';
+  if(/email not confirmed/i.test(m))
+    return 'Confirm your email first — check your inbox for the link.';
+  if(/user already registered|already been registered/i.test(m))
+    return 'That email already has an account. Switch to “Sign in”, or use a sign-in link if you never set a password.';
+  if(/provider is not enabled|unsupported provider/i.test(m))
+    return 'Google sign-in is not switched on for this app yet. Use your email and password, or a sign-in link.';
+  if(/password should be at least|weak.?password/i.test(m))
+    return 'Use a stronger password — at least 6 characters.';
   if(/rate limit|too many/i.test(m))
     return 'Too many attempts — wait a minute, then try again.';
   if(/invalid|expired/i.test(m))
-    return 'That sign-in code is not valid or has expired. Request a new one.';
-  if(/email not confirmed|signup/i.test(m))
+    return 'That link or code is not valid, or it has expired. Request a new one.';
+  if(/signup/i.test(m))
     return 'That email could not be used. Check the address and try again.';
   return m || 'Something went wrong. Try again.';
 }
@@ -2451,7 +2584,9 @@ async function onSession(session){
   }catch(e){ console.warn('cloud load failed', e); }
 }
 async function initCloud(){
-  if(!cloudCfg()) return;
+  /* only pull the auth library in when someone is already signed in (or arriving
+     back from Google / a sign-in link) — the app stays fully usable signed out */
+  if(!hasStoredSession()) return;
   try{
     const sb = await ensureSb();
     const { data } = await sb.auth.getSession();

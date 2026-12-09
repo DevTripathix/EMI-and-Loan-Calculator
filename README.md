@@ -15,6 +15,7 @@ Enter your loan (amount, interest rate, tenure, first EMI month) and build a pre
   - Year-end lumpsum prepayment
   - One-time lumpsums at any month (bonus, maturity, asset sale)
   - Annual EMI step-up — +5%, +10% or custom
+- **Overdraft / sweep account** — park ₹1 L, ₹2 L, ₹5 L against the loan (MaxGain, AllSmart, Smart Saver). The principal is untouched; only the balance interest is charged on shrinks, so the EMI stays the same, more of it goes to principal, and the loan closes earlier — while the money stays withdrawable
 - **Live results** — payoff date, months saved, interest saved, total interest, extra paid
 - **Charts** — outstanding balance, cumulative interest with the savings gap, and a yearly interest / principal / prepayment split; responsive with hover tooltips
 - **Scenario lab** — every strategy on its own vs all combined, with one-click *Apply*
@@ -30,6 +31,7 @@ The **Plan** tab answers *what if*. The **Track** tab answers *what actually hap
 - **Reconciliation** — type the outstanding figure from your bank's app and the app shows its own calculation next to it, with the drift. If they disagree by more than 0.5%, something is missing
 - **Ahead or behind** — principal owed today compared with the original schedule
 - **Rate resets** — record each floating-rate change so past interest stays right and the projection uses today's rate
+- **Overdraft ledger** — record each park and withdrawal with its date, so past interest is charged on the right balance and the projection shortens accordingly
 - **Payoff projection** — when the loan actually closes at the current EMI, and how much earlier than the original date
 
 Interest is calculated at monthly rest on the opening balance of each EMI, and a prepayment goes entirely to principal.
@@ -41,7 +43,7 @@ Without signing in, everything stays in the browser's local storage on that devi
 To sync across devices, connect a free Supabase project:
 
 1. Create a project at [supabase.com](https://supabase.com) and open **SQL Editor**.
-2. Run [`supabase-schema.sql`](supabase-schema.sql) — it creates the three tables and locks each row to its owner with row-level security.
+2. Run [`supabase-schema.sql`](supabase-schema.sql) — it creates the four tables, locks each row to its owner with row-level security, and grants the signed-in role access to them.
 3. In **Project Settings → API**, copy the **Project URL** and the **anon public** key.
 4. In the app open **Account**, paste both, and click **Save connection**.
 5. Sign in with your email — you get a sign-in link (and a 6-digit code if you add `{{ .Token }}` to the Magic Link template under **Authentication → Email Templates**).
@@ -55,6 +57,7 @@ EMI = P·r·(1+r)ⁿ / ((1+r)ⁿ − 1) on monthly rest, rounded to the nearest 
 
 - **Reduce tenure** — the EMI stays fixed; every prepayment shortens the loan (maximum interest savings).
 - **Reduce EMI** — the EMI is recalculated after each prepayment to hold the original close date; ongoing extras can still close the loan earlier.
+- **Overdraft** — interest is charged on `max(0, outstanding − parked) × r` each month. Parking is not a repayment: it saves the same interest as an equal prepayment, but the loan closes a few months later because the tail is repaid at zero interest, and the cash remains yours to withdraw. Monthly rest is accurate to about 0.2% against a day-by-day calculation.
 
 Amounts use Indian formatting (lakh / crore) and ₹ currency. Processing fees, insurance and other charges are not modelled.
 
